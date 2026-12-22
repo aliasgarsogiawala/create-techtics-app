@@ -57,25 +57,39 @@ export const DATABASES = {
   firebase: { label: "Firebase (Firestore)", features: ["firebase"] },
 };
 
-/** Login depends on the database, so each database offers at most one. */
-export const AUTH_BY_DATABASE = {
-  prisma: {
+/** Without `databases`, a login works with any database, or none. */
+export const AUTHS = {
+  clerk: { label: "Clerk", hint: "hosted, with ready-made screens" },
+  "next-auth": { label: "NextAuth (Auth.js)", hint: "OAuth sign-in" },
+  "better-auth": {
     label: "Better Auth",
-    features: ["auth-ui", "better-auth", "better-auth-prisma"],
-  },
-  mongodb: {
-    label: "Better Auth",
-    features: ["auth-ui", "better-auth", "better-auth-mongodb"],
+    hint: "email and password, plus OAuth",
+    databases: ["prisma", "mongodb"],
   },
   supabase: {
     label: "Supabase Auth",
-    features: ["auth-ui", "supabase-auth"],
+    hint: "email and password, plus OAuth",
+    databases: ["supabase"],
   },
   firebase: {
     label: "Firebase Auth",
-    features: ["auth-ui", "firebase-auth"],
+    hint: "email and password, plus OAuth",
+    databases: ["firebase"],
   },
 };
+
+export const OAUTH = {
+  google: { label: "Google" },
+  github: { label: "GitHub" },
+};
+
+export function authsFor(database) {
+  return Object.fromEntries(
+    Object.entries(AUTHS).filter(
+      ([, { databases }]) => !databases || databases.includes(database),
+    ),
+  );
+}
 
 export const EMAILS = {
   resend: { label: "Resend", features: ["resend"] },
@@ -121,6 +135,7 @@ export const DEFAULTS = {
   plugins: Object.keys(PLUGINS),
   mcp: ["figma", "shadcn", "context7"],
   database: SKIP,
-  auth: false,
+  auth: SKIP,
+  oauth: [],
   email: SKIP,
 };

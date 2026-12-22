@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@clerk/nextjs": "^7.15.0"
+  },
+  "env": [
+    {
+      "name": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+      "comment": "dashboard.clerk.com > API keys"
+    },
+    {
+      "name": "CLERK_SECRET_KEY"
+    },
+    {
+      "name": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+      "value": "/sign-in"
+    }
+  ],
+  "steps": [
+    "Create an application at dashboard.clerk.com, fill in the two keys, and choose Google, GitHub or other sign-in methods there."
+  ]
+}

@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { AUTH_BY_DATABASE, DATABASES, DEFAULTS, SKIP } from "../src/options.js";
+import { authsFor, DATABASES, DEFAULTS, OAUTH, SKIP } from "../src/options.js";
 import { scaffold } from "../src/scaffold.js";
 
 const root = await mkdtemp(join(tmpdir(), "cta-"));
@@ -44,10 +44,11 @@ test("defaults write plugin and MCP config", async () => {
 });
 
 for (const database of [SKIP, ...Object.keys(DATABASES)]) {
-  for (const auth of AUTH_BY_DATABASE[database] ? [false, true] : [false]) {
+  for (const auth of [SKIP, ...Object.keys(authsFor(database))]) {
     test(`${database}, login ${auth}`, async () => {
-      const app = await make({ database, auth, email: "resend" });
-      assert.equal(app.has("src/app/sign-in/page.tsx"), auth);
+      const app = await make({ database, auth, oauth: Object.keys(OAUTH), email: "resend" });
+      const page = auth === "clerk" ? "src/app/sign-in/[[...sign-in]]/page.tsx" : "src/app/sign-in/page.tsx";
+      assert.equal(app.has(page), auth !== SKIP);
       const source = await app.read("src/lib/site.ts");
       assert.ok(!source.includes("__PROJECT_NAME__"));
       assert.ok(!(await app.read("package.json")).includes("__NEXT__"));
@@ -65,7 +66,7 @@ for (const database of [SKIP, ...Object.keys(DATABASES)]) {
 }
 
 test("secrets are generated locally and left blank in the example", async () => {
-  const app = await make({ database: "prisma", auth: true });
+  const app = await make({ database: "prisma", auth: "better-auth" });
   assert.match(await app.read(".env.local"), /BETTER_AUTH_SECRET=.{40,}/);
   assert.match(await app.read(".env.example"), /BETTER_AUTH_SECRET=\n/);
 });
@@ -78,7 +79,8 @@ test("refuses a folder that has files in it", async () => {
 
 test("refuses bad names and impossible choices", async () => {
   await assert.rejects(scaffold(join(root, "x"), "Bad Name", DEFAULTS), /lowercase/);
-  await assert.rejects(make({ database: "convex", auth: true }), /Login needs/);
+  await assert.rejects(make({ database: "convex", auth: "better-auth" }), /needs one of/);
+  await assert.rejects(make({ auth: "next-auth", oauth: [] }), /at least one/);
   await assert.rejects(make({ database: "mysql" }), /Unknown database/);
 });
 

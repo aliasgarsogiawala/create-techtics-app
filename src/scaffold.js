@@ -3,13 +3,16 @@ import { cp, mkdir, readdir, readFile, rename, writeFile } from "node:fs/promise
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { aiFiles } from "./ai.js";
+import { authFeatures, oauthSetup } from "./auth.js";
 import {
-  AUTH_BY_DATABASE,
+  AUTHS,
+  authsFor,
   DATABASES,
   EMAILS,
   EXTRAS,
   LINTERS,
   MCP_SERVERS,
+  OAUTH,
   PACKAGE_MANAGERS,
   PLUGINS,
   PNPM_BUILDS,
@@ -85,7 +88,7 @@ export function validateName(name) {
 }
 
 export function validateChoices(choices) {
-  const { plugins, mcp, database, auth, email, tailwind, shadcn, linter, extras, pm } = choices;
+  const { plugins, mcp, database, auth, oauth, email, tailwind, shadcn, linter, extras, pm } = choices;
   if (!PACKAGE_MANAGERS.includes(pm)) {
     throw new Error(`Unknown package manager "${pm}". Options: ${PACKAGE_MANAGERS.join(", ")}`);
   }
@@ -101,8 +104,15 @@ export function validateChoices(choices) {
   if (shadcn && !tailwind) throw new Error("shadcn/ui needs Tailwind CSS");
   if (database !== SKIP) unknown("database", database, DATABASES);
   if (email !== SKIP) unknown("email provider", email, EMAILS);
-  if (auth && !AUTH_BY_DATABASE[database]) {
-    throw new Error(`Login needs one of these databases: ${Object.keys(AUTH_BY_DATABASE).join(", ")}`);
+  if (auth !== SKIP) {
+    unknown("login", auth, AUTHS);
+    if (!Object.hasOwn(authsFor(database), auth)) {
+      throw new Error(`${AUTHS[auth].label} needs one of these databases: ${AUTHS[auth].databases.join(", ")}`);
+    }
+  }
+  for (const id of oauth) unknown("OAuth provider", id, OAUTH);
+  if (auth === "next-auth" && !oauth.length) {
+    throw new Error("NextAuth needs at least one OAuth provider: google, github");
   }
 }
 
@@ -147,7 +157,7 @@ export async function scaffold(directory, name, choices, { pmVersion } = {}) {
     ...(choices.linter === SKIP ? [] : [choices.linter]),
     ...choices.extras.filter((id) => id !== "ci" && id !== "agent-docs"),
     ...(DATABASES[choices.database]?.features ?? []),
-    ...(choices.auth ? AUTH_BY_DATABASE[choices.database].features : []),
+    ...authFeatures(choices.auth, choices.database),
     ...(EMAILS[choices.email]?.features ?? []),
   ];
 
@@ -171,6 +181,10 @@ export async function scaffold(directory, name, choices, { pmVersion } = {}) {
     env.push(...(manifest.env ?? []));
     steps.push(...(manifest.steps ?? []).map((step) => step.replaceAll("npm run", `${pm} run`)));
   }
+
+  const social = oauthSetup(choices.auth, choices.oauth);
+  env.push(...social.env);
+  steps.push(...social.steps);
 
   for (const [dependency, range] of Object.entries(pkg.devDependencies)) {
     if (range === "__NEXT__") pkg.devDependencies[dependency] = NEXT;
@@ -222,6 +236,7 @@ export async function scaffold(directory, name, choices, { pmVersion } = {}) {
     "package.json": `${JSON.stringify({ name, ...pkg }, null, 2)}\n`,
     ".env.example": example,
     ".env.local": local,
+    ...social.files,
     "README.md": readme,
     ...aiFiles(choices, scripts),
     ...(choices.extras.includes("ci") ? { ".github/workflows/ci.yml": ciWorkflow(scripts, pm, pinned) } : {}),

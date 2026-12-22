@@ -22,12 +22,13 @@ way to read environment variables and `.env.example`.
 | Claude plugins | Humanizer, Frontend design, Superpowers |
 | MCP servers | Figma, shadcn/ui, Context7, Playwright, Next.js devtools |
 | Database | Convex, Prisma with Neon, Supabase, MongoDB, Firebase |
-| Login (email and password) | Better Auth (Prisma, MongoDB), Supabase Auth, Firebase Auth |
+| Login | Clerk, NextAuth (Auth.js), Better Auth (Prisma, MongoDB), Supabase Auth, Firebase Auth |
+| OAuth sign-in (pick any) | Google, GitHub |
 | Email | Resend |
 | Git | yes or skip |
 | Install | pnpm (default), npm, or skip |
 
-Convex projects do not get login yet.
+Clerk sets its sign-in providers in its own dashboard, so it skips the OAuth question.
 
 If pnpm is not on your machine and you choose it, it is installed globally with
 `npm install -g pnpm`.
@@ -35,7 +36,7 @@ If pnpm is not on your machine and you choose it, it is installed globally with
 ## Without the questions
 
 ```bash
-npx create-techtics-app my-app --yes --database prisma --auth --email resend
+npx create-techtics-app my-app --yes --database prisma --auth better-auth --oauth google,github --email resend
 npx create-techtics-app --help
 ```
 

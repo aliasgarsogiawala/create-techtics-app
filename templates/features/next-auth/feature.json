@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "next-auth": "5.0.0-beta.32"
+  },
+  "env": [
+    {
+      "name": "AUTH_SECRET",
+      "comment": "Any long random string: openssl rand -base64 32",
+      "generate": true
+    },
+    {
+      "name": "AUTH_TRUST_HOST",
+      "comment": "true on your own machine or behind your own proxy. Vercel does not need it",
+      "value": "true"
+    }
+  ],
+  "steps": [
+    "Sessions are kept in a signed cookie, so users are not saved to a database. Add an Auth.js adapter if you need that."
+  ]
+}

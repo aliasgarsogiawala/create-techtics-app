@@ -1,6 +1,8 @@
 "use client";
 
 import { AuthForm, type Credentials } from "@/components/auth-form";
+import { OAuthButtons } from "@/components/oauth-buttons";
+import type { OAuthProvider } from "@/lib/oauth";
 import { createClient } from "@/lib/supabase/client";
 
 async function authenticate({ mode, email, password }: Credentials) {
@@ -21,10 +23,23 @@ async function authenticate({ mode, email, password }: Credentials) {
   return data.session ? null : "Check your email to confirm your account.";
 }
 
+async function oauthSignIn(provider: OAuthProvider) {
+  const { error } = await createClient().auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: `${location.origin}/auth/callback` },
+  });
+  if (error) return error.message;
+  // The browser is on its way to the provider, so stay on this page.
+  return new Promise<null>(() => {});
+}
+
 export default function SignInPage() {
   return (
     <main className="page-center">
       <AuthForm authenticate={authenticate} />
+      <div className="form">
+        <OAuthButtons signIn={oauthSignIn} />
+      </div>
     </main>
   );
 }

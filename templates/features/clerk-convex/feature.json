@@ -1,0 +1,11 @@
+{
+  "env": [
+    {
+      "name": "CLERK_JWT_ISSUER_DOMAIN",
+      "comment": "Set this in the Convex dashboard too: Clerk > Integrations > Convex"
+    }
+  ],
+  "steps": [
+    "Activate the Convex integration in the Clerk dashboard and set CLERK_JWT_ISSUER_DOMAIN in your Convex environment variables."
+  ]
+}

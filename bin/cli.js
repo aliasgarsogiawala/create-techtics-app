@@ -5,13 +5,15 @@ import { parseArgs } from "node:util";
 import * as p from "@clack/prompts";
 import { banner } from "../src/banner.js";
 import {
-  AUTH_BY_DATABASE,
+  AUTHS,
+  authsFor,
   DATABASES,
   DEFAULTS,
   EMAILS,
   EXTRAS,
   LINTERS,
   MCP_SERVERS,
+  OAUTH,
   PACKAGE_MANAGERS,
   PLUGINS,
   SKIP,
@@ -26,7 +28,8 @@ const HELP = `Usage: npx create-techtics-app [project-name] [options]
   --linter <id>     ${Object.keys(LINTERS).join(" | ")} | skip
   --extras <list>   ${Object.keys(EXTRAS).join(",")} | skip
   --database <id>   ${Object.keys(DATABASES).join(" | ")} | skip
-  --auth / --no-auth
+  --auth <id>       ${Object.keys(AUTHS).join(" | ")} | skip
+  --oauth <list>    ${Object.keys(OAUTH).join(",")} | skip
   --email <id>      ${Object.keys(EMAILS).join(" | ")} | skip
   --plugins <list>  ${Object.keys(PLUGINS).join(",")} | skip
   --mcp <list>      ${Object.keys(MCP_SERVERS).join(",")} | skip
@@ -81,7 +84,8 @@ async function main() {
       linter: { type: "string" },
       extras: { type: "string" },
       database: { type: "string" },
-      auth: { type: "boolean" },
+      auth: { type: "string" },
+      oauth: { type: "string" },
       email: { type: "string" },
       plugins: { type: "string" },
       mcp: { type: "string" },
@@ -117,7 +121,7 @@ async function main() {
 
   const multi = (message, table, initialValues) => () =>
     p.multiselect({
-      message: `${message} (space to toggle, select none to skip)`,
+      message: `${message} (pick any: space ticks, enter confirms, none skips)`,
       options: toOptions(table),
       initialValues,
       required: false,
@@ -163,23 +167,23 @@ async function main() {
     p.select({ message: "Database", options: withSkip(DATABASES), initialValue: DEFAULTS.database }),
   );
 
-  const login = AUTH_BY_DATABASE[database];
-  if (interactive && flags.auth === undefined && database === "convex") {
-    p.log.info("Login is not included for Convex yet, so that question is skipped.");
+  const auth = await choose(flags.auth, DEFAULTS.auth, () =>
+    p.select({ message: "Login", options: withSkip(authsFor(database)), initialValue: DEFAULTS.auth }),
+  );
+
+  // Clerk picks its providers in its own dashboard.
+  let oauth = flags.oauth ? list(flags.oauth) : DEFAULTS.oauth;
+  if (interactive && flags.oauth === undefined && auth !== SKIP && auth !== "clerk") {
+    const required = auth === "next-auth";
+    oauth = ask(
+      await p.multiselect({
+        message: `OAuth sign-in (space ticks, enter confirms${required ? ", pick at least one" : ", none skips"})`,
+        options: toOptions(OAUTH),
+        initialValues: required ? ["google"] : [],
+        required,
+      }),
+    );
   }
-  const auth =
-    flags.auth ??
-    (interactive && login
-      ? ask(
-          await p.select({
-            message: "Login with email and password",
-            options: [
-              { value: true, label: login.label },
-              { value: false, label: "Skip" },
-            ],
-          }),
-        )
-      : DEFAULTS.auth);
 
   const email = await choose(flags.email, DEFAULTS.email, () =>
     p.select({ message: "Email sending", options: withSkip(EMAILS), initialValue: DEFAULTS.email }),
@@ -228,6 +232,7 @@ async function main() {
     mcp,
     database,
     auth,
+    oauth,
     email,
     pm,
   }, { pmVersion: versionOf("pnpm") });

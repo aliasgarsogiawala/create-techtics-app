@@ -1,6 +1,6 @@
 {
   "name": "create-techtics-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Start a Next.js app with styling, database, login and AI coding tools already set up",
   "type": "module",
   "bin": {
