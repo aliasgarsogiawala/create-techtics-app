@@ -1,0 +1,7 @@
+{
+  "dependencies": { "better-auth": "^1.7.31" },
+  "env": [
+    { "name": "BETTER_AUTH_SECRET", "comment": "Any long random string: openssl rand -base64 32", "generate": true },
+    { "name": "BETTER_AUTH_URL", "comment": "The address the app runs on", "value": "http://localhost:3000" }
+  ]
+}

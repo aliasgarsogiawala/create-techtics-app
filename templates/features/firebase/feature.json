@@ -1,0 +1,12 @@
+{
+  "dependencies": { "firebase": "^13.5.1", "firebase-admin": "^14.7.0" },
+  "env": [
+    { "name": "NEXT_PUBLIC_FIREBASE_API_KEY", "comment": "Firebase console > Project settings > Your apps > Web app" },
+    { "name": "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN" },
+    { "name": "NEXT_PUBLIC_FIREBASE_PROJECT_ID" },
+    { "name": "NEXT_PUBLIC_FIREBASE_APP_ID" },
+    { "name": "FIREBASE_CLIENT_EMAIL", "comment": "Project settings > Service accounts > Generate new private key" },
+    { "name": "FIREBASE_PRIVATE_KEY", "comment": "Keep the quotes and the \\n characters" }
+  ],
+  "steps": ["Create a web app in the Firebase console, fill in the values, and deploy the rules with `npx firebase-tools deploy --only firestore:rules`."]
+}

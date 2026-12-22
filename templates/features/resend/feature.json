@@ -1,0 +1,8 @@
+{
+  "dependencies": { "resend": "^6.50.1" },
+  "env": [
+    { "name": "RESEND_API_KEY", "comment": "resend.com/api-keys" },
+    { "name": "EMAIL_FROM", "comment": "A sender on your verified domain, e.g. Acme <hello@acme.com>" }
+  ],
+  "steps": ["Add a Resend API key and a verified sender, then call sendEmail() from server code."]
+}

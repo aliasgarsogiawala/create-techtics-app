@@ -1,0 +1,1 @@
+{ "steps": ["The login tables are already in prisma/schema.prisma; `npm run db:push` creates them."] }

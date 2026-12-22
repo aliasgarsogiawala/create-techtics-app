@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* The whole theme lives here. Change these values to restyle the app. */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.18 0 0);
+  --primary: oklch(0.22 0 0);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.22 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.95 0 0);
+  --accent-foreground: oklch(0.22 0 0);
+  --destructive: oklch(0.55 0.21 27);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.65 0 0);
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Shared classes used by the starter pages. */
+@layer components {
+  .page-center {
+    @apply flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center;
+  }
+  .page {
+    @apply mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6;
+  }
+  .title {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+  .muted {
+    @apply text-muted-foreground;
+  }
+  .link {
+    @apply underline underline-offset-4;
+  }
+  .form {
+    @apply flex w-full max-w-sm flex-col gap-3;
+  }
+  .form-label {
+    @apply flex flex-col gap-1 text-left text-sm;
+  }
+  .field {
+    @apply h-10 rounded-md border bg-background px-3 text-sm;
+  }
+  .error-text {
+    @apply text-sm text-destructive;
+  }
+  .button {
+    @apply inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50;
+  }
+  .button-outline {
+    @apply border bg-background text-foreground;
+  }
+  .button-ghost {
+    @apply bg-transparent text-foreground hover:bg-accent;
+  }
+}

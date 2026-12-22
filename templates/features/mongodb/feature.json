@@ -1,0 +1,7 @@
+{
+  "dependencies": { "mongodb": "^7.0.0" },
+  "env": [
+    { "name": "MONGODB_URI", "comment": "Connection string from cloud.mongodb.com, including the database name" }
+  ],
+  "steps": ["Create a cluster at cloud.mongodb.com and fill in MONGODB_URI."]
+}

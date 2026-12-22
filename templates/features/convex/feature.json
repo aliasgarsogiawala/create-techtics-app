@@ -1,0 +1,8 @@
+{
+  "dependencies": { "convex": "^1.52.0" },
+  "scripts": { "convex": "convex dev" },
+  "env": [
+    { "name": "NEXT_PUBLIC_CONVEX_URL", "comment": "Written for you by `npm run convex`" }
+  ],
+  "steps": ["Run `npm run convex` in a second terminal. It creates your Convex project and writes the URL to .env.local."]
+}

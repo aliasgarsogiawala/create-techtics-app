@@ -1,0 +1,1 @@
+{ "steps": ["Supabase emails a confirmation link on sign-up by default. Change that under Authentication > Providers if you do not want it."] }

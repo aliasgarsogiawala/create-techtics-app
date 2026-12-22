@@ -1,0 +1,40 @@
+{
+  "name": "create-techtics-app",
+  "version": "0.1.0",
+  "description": "Start a Next.js app with styling, database, login and AI coding tools already set up",
+  "type": "module",
+  "bin": {
+    "create-techtics-app": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "keywords": [
+    "create-app",
+    "nextjs",
+    "boilerplate",
+    "starter",
+    "claude-code",
+    "mcp",
+    "figma",
+    "tailwind"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aliasgarsogiawala/create-techtics-app.git"
+  },
+  "homepage": "https://github.com/aliasgarsogiawala/create-techtics-app#readme",
+  "bugs": "https://github.com/aliasgarsogiawala/create-techtics-app/issues"
+}
